@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f0f0f">
+<title>Remote TV</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #0f0f0f; color: #eee; font-family: system-ui, sans-serif; }
+  body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 1.2vh 16px; gap: 1.5vh; user-select: none; -webkit-user-select: none; }
+  h1 { font-size: 16px; font-weight: 600; margin: 0; color: #bbb; }
+  #status { font-size: 13px; color: #888; min-height: 16px; line-height: 16px; }
+  #status.err { color: #ef5350; }
+  #status.ok { color: #66bb6a; }
+  /* u = one pad button; the whole remote shrinks on short screens so it always fits */
+  #remote { --u: min(84px, 11.5vh, 24vw); --h: min(56px, 7.2vh); display: flex; flex-direction: column; align-items: center; gap: 1.5vh; width: 100%; flex: 1; min-height: 0; justify-content: space-evenly; }
+  .pad { display: grid; grid-template-columns: repeat(3, var(--u)); grid-template-rows: repeat(3, var(--u)); gap: 10px; }
+  button { border: 0; border-radius: 16px; background: #262626; color: #eee; font-size: 22px; touch-action: manipulation; }
+  button:active, button.down { background: #e53935; color: #fff; }
+  .ok-btn { background: #3a3a3a; font-size: 18px; font-weight: 700; }
+  .row { display: flex; gap: 10px; width: 100%; max-width: 330px; }
+  .row button { flex: 1; height: var(--h); font-size: 16px; padding: 0; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .row svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
+  .text { width: 100%; max-width: 330px; display: flex; gap: 8px; }
+  .text input { flex: 1; min-width: 0; height: var(--h); border-radius: 12px; border: 1px solid #333; background: #1a1a1a; color: #eee; padding: 0 12px; font-size: 16px; user-select: text; -webkit-user-select: text; }
+  .text button { width: 84px; height: var(--h); font-size: 15px; background: #e53935; color: #fff; }
+  #pinbox { display: none; flex-direction: column; gap: 10px; align-items: center; margin-top: 30px; }
+  #pinbox input { width: 190px; height: 56px; text-align: center; font-size: 28px; letter-spacing: 8px; border-radius: 12px; border: 1px solid #333; background: #1a1a1a; color: #eee; }
+  #pinbox button { width: 190px; height: 48px; background: #e53935; color: #fff; font-size: 16px; }
+  .label { font-size: 12px; color: #777; max-width: 330px; width: 100%; }
+</style>
+</head>
+<body>
+<h1>Remote TV</h1>
+<div id="status">&nbsp;</div>
+
+<div id="pinbox">
+  <div>Masukkan PIN yang tampil di TV (atau pindai QR-nya)</div>
+  <input id="pin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="----">
+  <button id="pinGo">Sambungkan</button>
+</div>
+
+<div id="remote">
+  <div class="pad">
+    <span></span><button data-k="up" data-rep="1">&#9650;</button><span></span>
+    <button data-k="left" data-rep="1">&#9664;</button><button data-k="ok" class="ok-btn">OK</button><button data-k="right" data-rep="1">&#9654;</button>
+    <span></span><button data-k="down" data-rep="1">&#9660;</button><span></span>
+  </div>
+  <div class="row">
+    <button data-k="back"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Kembali</button>
+    <button data-k="playpause" aria-label="Putar atau jeda"><svg viewBox="0 0 24 24"><path d="M2 6l8 6-8 6V6zm11 0h3v12h-3V6zm5 0h3v12h-3V6z"/></svg></button>
+  </div>
+  <div class="label">Volume dan layar utama</div>
+  <div class="row">
+    <button data-k="sys_home" aria-label="Layar utama TV"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+    <button data-k="sys_voldown" data-rep="1" aria-label="Volume turun"><svg viewBox="0 0 24 24"><path d="M18.5 12A4.5 4.5 0 0 0 16 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM5 9v6h4l5 5V4L9 9H5z"/></svg></button>
+    <button data-k="sys_volup" data-rep="1" aria-label="Volume naik"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button>
+    <button data-k="sys_mute" aria-label="Bisukan"><svg viewBox="0 0 24 24"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a9 9 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg></button>
+    <button data-k="sys_sleep" aria-label="Matikan TV (tidur)"><svg viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0 1 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.27 1.08-4.28 2.76-5.56L6.34 5.02A8.94 8.94 0 0 0 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.84-1.32-5.36-3.17-6.83z"/></svg></button>
+  </div>
+  <div class="text">
+    <input id="txt" placeholder="Ketik untuk pencarian" enterkeyhint="send" autocomplete="off">
+    <button id="send">Kirim</button>
+  </div>
+  <div class="row">
+    <button data-k="del" data-rep="1"><svg viewBox="0 0 24 24"><path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/></svg> Hapus</button>
+    <button data-k="enter">Cari &#8629;</button>
+  </div>
+  
+</div>
+
+<script>
+(function () {
+  var statusEl = document.getElementById('status');
+  // A phone pairs once (PIN from the TV, or the QR code, which carries it after the # and never sends it to the server),
+  // then keeps a token and needs no PIN again.
+  var token = localStorage.getItem('lt_token') || '';
+  function setStatus(msg, cls) { statusEl.textContent = msg || '\u00a0'; statusEl.className = cls || ''; }
+  function showPin(show) {
+    document.getElementById('pinbox').style.display = show ? 'flex' : 'none';
+    document.getElementById('remote').style.display = show ? 'none' : 'flex';
+  }
+
+  function post(path, body) {
+    return fetch(path, {
+      method: 'POST',
+      headers: { 'X-Token': token, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : ''
+    }).then(function (r) {
+      if (r.status === 401) { localStorage.removeItem('lt_token'); token = ''; showPin(true); setStatus('HP belum terpasang, masukkan PIN dari TV', 'err'); throw new Error('pin'); }
+      if (r.status === 429) { setStatus('Terlalu banyak salah, tunggu 1 menit', 'err'); throw new Error('locked'); }
+      if (!r.ok) {
+        setStatus(path.indexOf('/key/sys_') === 0 ? 'Gagal. Setujui izin SuperSU di layar TV, lalu coba lagi' : 'Perintah ditolak (' + r.status + ')', 'err');
+        throw new Error('http');
+      }
+      setStatus('Tersambung', 'ok');
+    }).catch(function (e) {
+      if (e.message !== 'pin' && e.message !== 'locked' && e.message !== 'http') setStatus('TV tidak terjangkau', 'err');
+    });
+  }
+
+  function press(k) { if (navigator.vibrate) navigator.vibrate(12); post('/key/' + k); }
+
+  // Tap, or hold the arrow keys to repeat
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-k]'), function (b) {
+    var timer = null, delay = null;
+    function stop() { clearTimeout(delay); clearInterval(timer); b.classList.remove('down'); }
+    if (b.dataset.k === 'ok') {
+      b.addEventListener('pointerup', function () { clearTimeout(holdTimer); if (!held) press('ok'); held = false; });
+      ['pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(holdTimer); held = false; }); });
+    }
+    var held = false, holdTimer = null;
+    b.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      b.classList.add('down');
+      if (b.dataset.k === 'ok') {
+        // Tap = OK, hold = long press (YouTube's "watch later" menu)
+        held = false;
+        holdTimer = setTimeout(function () { held = true; press('ok_hold'); }, 500);
+        return;
+      }
+      press(b.dataset.k);
+      if (b.dataset.rep) delay = setTimeout(function () { timer = setInterval(function () { press(b.dataset.k); }, 160); }, 380);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, stop); });
+    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  });
+
+  function sendText() {
+    var t = document.getElementById('txt');
+    if (!t.value) return;
+    post('/text', { text: t.value }).then(function () { t.value = ''; });
+  }
+  document.getElementById('send').addEventListener('click', sendText);
+  document.getElementById('txt').addEventListener('keydown', function (e) { if (e.key === 'Enter') sendText(); });
+
+  // Trade the PIN on the TV for this phone's token
+  function pair(pin) {
+    setStatus('Memasangkan…');
+    return fetch('/pair', { method: 'POST', headers: { 'X-Pin': pin }, body: '' }).then(function (r) {
+      if (r.status === 429) { setStatus('Terlalu banyak salah, tunggu 1 menit', 'err'); return; }
+      if (r.status === 403) { setStatus('Buka aplikasi Remote HP di TV dulu', 'err'); return; }
+      if (!r.ok) { setStatus('PIN salah atau sudah berganti, lihat PIN terbaru di TV', 'err'); return; }
+      return r.text().then(function (t) {
+        token = t.trim();
+        localStorage.setItem('lt_token', token);
+        showPin(false);
+        setStatus('Terpasang', 'ok');
+      });
+    }).catch(function () { setStatus('TV tidak terjangkau', 'err'); });
+  }
+
+  document.getElementById('pinGo').addEventListener('click', function () {
+    var pin = document.getElementById('pin').value.trim();
+    if (pin) pair(pin);
+  });
+
+  // QR code from the TV: address#pin=123456
+  var hashPin = (location.hash.match(/^#pin=(\d{6})$/) || [])[1];
+  if (hashPin) history.replaceState(null, '', location.pathname);
+
+  if (hashPin) { showPin(true); pair(hashPin); }
+  else if (token) { showPin(false); post('/ping'); }
+  else { showPin(true); }
+})();
+</script>
+</body>
+</html>
