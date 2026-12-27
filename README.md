@@ -176,6 +176,10 @@ app/src/main/assets/remote.html   the phone-side web page (single file, no depen
 
 Issues and pull requests are welcome. When reporting a compatibility problem, please include your device model, Android version, root method and the output of `getevent -lp`.
 
+## Licence
+
+Released under the [MIT License](LICENSE).
+
 ## Credits
 
 - Uses [ZXing](https://github.com/zxing/zxing) (Apache-2.0) to draw the QR code.
