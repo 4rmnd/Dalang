@@ -140,7 +140,7 @@
     setStatus('Memasangkan…');
     return fetch('/pair', { method: 'POST', headers: { 'X-Pin': pin }, body: '' }).then(function (r) {
       if (r.status === 429) { setStatus('Terlalu banyak salah, tunggu 1 menit', 'err'); return; }
-      if (r.status === 403) { setStatus('Buka aplikasi Remote HP di TV dulu', 'err'); return; }
+      if (r.status === 403) { setStatus('Buka aplikasi Dalang di TV dulu', 'err'); return; }
       if (!r.ok) { setStatus('PIN salah atau sudah berganti, lihat PIN terbaru di TV', 'err'); return; }
       return r.text().then(function (t) {
         token = t.trim();

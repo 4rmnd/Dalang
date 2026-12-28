@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Remote-HP"
+rootProject.name = "Dalang"
 include(":app")

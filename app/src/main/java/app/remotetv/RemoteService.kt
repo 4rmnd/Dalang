@@ -30,10 +30,10 @@ class RemoteService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (server == null) startServer()
         // A foreground service is less likely to be killed on a box with little memory
-        val text = address(this) ?: "Remote HP aktif"
+        val text = address(this) ?: "Dalang aktif"
         @Suppress("DEPRECATION")
         val notification = Notification.Builder(this)
-            .setContentTitle("Remote HP")
+            .setContentTitle("Dalang")
             .setContentText(text)
             .setSmallIcon(R.drawable.ic_launcher)
             .build()

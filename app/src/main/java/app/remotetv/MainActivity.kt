@@ -51,7 +51,7 @@ class MainActivity : Activity() {
             if (bold) setTypeface(typeface, Typeface.BOLD)
         }
         val grey = Color.parseColor("#9AA3B2")
-        val title = text(34f, Color.WHITE, true).apply { this.text = "Remote HP" }
+        val title = text(34f, Color.WHITE, true).apply { this.text = "Dalang" }
         val hint = text(20f, grey).apply {
             this.text = "Pindai QR dengan kamera HP (satu Wi-Fi dengan TV), atau ketik alamat ini:"
         }
