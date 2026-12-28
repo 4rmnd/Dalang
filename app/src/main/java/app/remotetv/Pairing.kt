@@ -9,7 +9,7 @@ import java.security.SecureRandom
  * Pairing state shared by the TV screen and the server.
  *
  * The PIN on the TV is only for pairing a phone. It changes after every successful pairing and every few minutes,
- * and a phone can only pair while the Remote HP screen is open on the TV (so nobody can guess it from afar).
+ * and a phone can only pair while the Dalang screen is open on the TV (so nobody can guess it from afar).
  * A paired phone gets a long random token and needs no PIN afterwards, so a changing PIN never locks it out.
  */
 object Pairing {
@@ -20,7 +20,7 @@ object Pairing {
 
     @Volatile var code: String = newCode()
         private set
-    @Volatile var open = false // true while the Remote HP screen is visible on the TV
+    @Volatile var open = false // true while the Dalang screen is visible on the TV
     @Volatile var onChange: (() -> Unit)? = null
 
     private var tokens: MutableList<String>? = null
